@@ -2,6 +2,14 @@
 
 All notable changes to the engineering standard. Versions follow `VERSION`; projects pin one and adopt new ones deliberately.
 
+## 0.1.5 (2026-12-01)
+
+Version bump of `VERSION`, `plugin/.claude-plugin/plugin.json`, and `.claude-plugin/marketplace.json`, so a project pinned to a tag can adopt the change below by moving its marketplace `ref` to `v0.1.5`. One rule changes: a brief is sized to one Builder session, not to one layer (DECISIONS 21).
+
+- STANDARD 1.9 and 1.3: a brief is sized so one Builder session finishes it, with its reviews, before the hand-off point. A small feature is one end-to-end brief (migration, route, and the screen that uses it); a big feature is split by slice, and by layer only where that is the natural seam; settled small fixes ride along with the next brief in the same area. Model, effort, the Critic, and the security reviewer are unchanged.
+- `plugin/hooks/brief-check.cjs`: an approved brief needs a `**Layer:**` line naming at least one of `server`, `screens`, `docs`, `tooling` (for example "server and screens"), instead of exactly one. The model and effort checks and `ENG_STANDARD_BRIEF_CHECK=off` are unchanged. Tests in `plugin/tests/brief-check.test.cjs` updated.
+- `templates/docs/BRIEF-TEMPLATE.md`, `templates/AGENTS.md`, and `docs/ADOPTING.md` match. DECISIONS 20, point 5, is marked replaced by 21. README names the current version.
+
 ## 0.1.4 (2026-10-23)
 
 Version bump of `VERSION`, `plugin/.claude-plugin/plugin.json`, and `.claude-plugin/marketplace.json`, so a project pinned to a tag can adopt the change below by moving its marketplace `ref` to `v0.1.4`. One bug fix in the template pre-commit hook; nothing in the plugin changes.

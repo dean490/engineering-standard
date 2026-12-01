@@ -1,7 +1,7 @@
 # Brief <N>: <name>
 
 **Status:** draft <the Planner changes this to "approved" only when the three lines below are filled; the brief check refuses otherwise>
-**Layer:** <exactly one of: server, screens, docs, tooling>
+**Layer:** <the layers this brief touches, one or more of: server, screens, docs, tooling (for example "server and screens")>
 **Model:** <Sonnet 5.5 or Opus>, effort <low, medium, high, xhigh, or max>
 **Repository:** <path>, branch `<branch>`, at `<base commit>` (diff base for the reviews)
 **Blocked by:** <briefs that must finish first, or none>
@@ -13,7 +13,7 @@
 
 ## What to build
 
-<Scope, files in scope, and what is out of scope. For a server brief, how it is checked through the API and the agent connector; for a screens brief, what is observed running (STANDARD 1.9, 2.3).>
+<Scope, files in scope, and what is out of scope. Sized to finish in one Builder session with its reviews; settled small fixes in the same area ride along. For server work, how it is checked through the API and the agent connector; for screen work, what is observed running (STANDARD 1.9, 2.3).>
 
 ## Checks
 

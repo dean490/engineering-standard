@@ -2,13 +2,15 @@
 'use strict';
 // Brief check (constitution IV; STANDARD 1.9, 10.6).
 //
-// A brief can be marked approved only when it names one layer (server,
-// screens, docs, or tooling), its model, and its effort. The hook runs before
-// Write and Edit on ~/.claude/plans/**/BRIEF-*.md, computes the file as it
-// will be after the call, and denies when that text has a `**Status:**
-// approved` line and lacks any of:
-//   - `**Layer:**` naming exactly one of server, screens, docs, tooling
-//     (a parenthetical after it is ignored)
+// A brief can be marked approved only when it names the layers it touches
+// (one or more of server, screens, docs, tooling), its model, and its effort.
+// A brief is sized to one Builder session, not to one layer (STANDARD 1.9,
+// DECISIONS 21). The hook runs before Write and Edit on
+// ~/.claude/plans/**/BRIEF-*.md, computes the file as it will be after the
+// call, and denies when that text has a `**Status:** approved` line and lacks
+// any of:
+//   - `**Layer:**` naming at least one of server, screens, docs, tooling
+//     (for example "server and screens"; a parenthetical after it is ignored)
 //   - a `**Model:**` line
 //   - an effort, on the Model line or on an `**Effort:**` line
 // A brief not marked approved is never checked.
@@ -26,7 +28,7 @@ const TAG = '(guard: eng-standard brief-check)';
 const OFF_VALUES = new Set(['off', '0', 'false', 'no', 'disabled']);
 const LAYERS = ['server', 'screens', 'docs', 'tooling'];
 const REASON =
-  'A brief can be approved only when it names one layer (server, screens, docs, or tooling), its model, and its effort ' +
+  'A brief can be approved only when it names its layers (one or more of server, screens, docs, tooling), its model, and its effort ' +
   '(eng-standard brief-check, STANDARD 1.9, 10.6). Add the missing line and write again. ' +
   'Owner override: `ENG_STANDARD_BRIEF_CHECK=off`.';
 
@@ -69,7 +71,7 @@ function missing(text) {
   const named = layer === null
     ? []
     : LAYERS.filter((l) => new RegExp(`\\b${l}\\b`, 'i').test(layer.replace(/\([^)]*\)/g, '')));
-  if (named.length !== 1) out.push(layer === null ? 'a **Layer:** line' : `exactly one layer on the **Layer:** line (found: ${named.join(', ') || 'none'})`);
+  if (named.length === 0) out.push(layer === null ? 'a **Layer:** line' : 'a layer on the **Layer:** line (found: none)');
   const model = lineValue(text, 'Model');
   if (!model) out.push('a **Model:** line');
   const effort = lineValue(text, 'Effort');

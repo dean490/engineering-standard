@@ -6,7 +6,7 @@ const path = require('path');
 const { fixture, runHook, tempDir } = require('./helpers.cjs');
 
 const HOOK = 'brief-check.cjs';
-const DENIAL = /A brief can be approved only when it names one layer \(server, screens, docs, or tooling\), its model, and its effort \(eng-standard brief-check, STANDARD 1\.9, 10\.6\)\. Add the missing line and write again\. Owner override: `ENG_STANDARD_BRIEF_CHECK=off`\./;
+const DENIAL = /A brief can be approved only when it names its layers \(one or more of server, screens, docs, tooling\), its model, and its effort \(eng-standard brief-check, STANDARD 1\.9, 10\.6\)\. Add the missing line and write again\. Owner override: `ENG_STANDARD_BRIEF_CHECK=off`\./;
 
 const COMPLETE = [
   '# Brief 1: example',
@@ -57,11 +57,19 @@ test('brief-check: passes a complete approved brief, with effort on the Model li
   }
 });
 
+test('brief-check: passes an approved brief that names more than one layer (one brief fits one session, STANDARD 1.9)', () => {
+  const s = setup();
+  for (const layers of ['server and screens', 'server, screens', 'Server + Screens (migration, route, admin screen)', 'server, screens, docs']) {
+    assertPasses(write(s, COMPLETE.replace('tooling (plugin hooks and standard text)', layers)));
+  }
+});
+
 test('brief-check: denies an approved brief missing each required line', () => {
   const s = setup();
   assertDenied(write(s, COMPLETE.replace(/\*\*Layer:\*\*.*\n/, '')), /a \*\*Layer:\*\* line/);
-  assertDenied(write(s, COMPLETE.replace('tooling (plugin hooks and standard text)', 'server and screens')), /exactly one layer.*server, screens/);
-  assertDenied(write(s, COMPLETE.replace('tooling (plugin hooks and standard text)', 'backend')), /exactly one layer.*none/);
+  assertDenied(write(s, COMPLETE.replace('tooling (plugin hooks and standard text)', 'backend')), /a layer on the \*\*Layer:\*\* line \(found: none\)/);
+  assertDenied(write(s, COMPLETE.replace('tooling (plugin hooks and standard text)', '')), /a layer on the \*\*Layer:\*\* line \(found: none\)/);
+  assertDenied(write(s, COMPLETE.replace('tooling (plugin hooks and standard text)', '(server and screens)')), /found: none/);
   assertDenied(write(s, COMPLETE.replace(/\*\*Model:\*\*.*\n/, '')), /a \*\*Model:\*\* line/);
   assertDenied(write(s, COMPLETE.replace(', effort high', '')), /an effort/);
 });

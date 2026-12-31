@@ -7,13 +7,13 @@ const { fixture, runHook, tempRepo, tempDir, writeFiles } = require('./helpers.c
 
 const HOOK = 'token-watch.cjs';
 const SESSION = 's1';
-const REASON = /This session reached about 140k tokens, so it hands off now \(eng-standard token-watch\)\. 1\. Write where you stand into your state file: `\.recon\/<step>\/INDEX\.md` for a Builder, the brief file under `~\/\.claude\/plans\/` for a Planner\. 2\. Call `start_session` directly: initiation "user_asked", context "fresh", `background: true`.*3\. After a direct start, call `detach_session` with the new session's id\. 4\. After a direct start, end your turn with one line naming the successor\. Owner override: `ENG_STANDARD_TOKEN_WATCH=off`\./;
+const REASON = /This session reached about 300k tokens, so it hands off now \(eng-standard token-watch\)\. 1\. Write where you stand into your state file: `\.recon\/<step>\/INDEX\.md` for a Builder, the brief file under `~\/\.claude\/plans\/` for a Planner\. 2\. Call `start_session` directly: initiation "user_asked", context "fresh", `background: true`.*3\. After a direct start, call `detach_session` with the new session's id\. 4\. After a direct start, end your turn with one line naming the successor\. Owner override: `ENG_STANDARD_TOKEN_WATCH=off`\./;
 
 function assistantLine(usage, extra = {}) {
   return JSON.stringify({ type: 'assistant', message: { role: 'assistant', content: [], usage }, ...extra });
 }
 
-// Context of 140000 or 120000 tokens split across the three input fields.
+// A context of `total` tokens split across the three input fields.
 function usageOf(total) {
   return { input_tokens: 2, cache_creation_input_tokens: 10000, cache_read_input_tokens: total - 10002, output_tokens: 500 };
 }
@@ -45,14 +45,15 @@ function assertPasses(r) {
   assert.equal(r.stdout, '');
 }
 
-const OVER = [assistantLine(usageOf(50000)), assistantLine(usageOf(140000))];
-const UNDER = [assistantLine(usageOf(140000)), assistantLine(usageOf(120000))];
+const OVER = [assistantLine(usageOf(50000)), assistantLine(usageOf(300000))];
+const UNDER = [assistantLine(usageOf(300000)), assistantLine(usageOf(280000))];
 
-test('token-watch: fires at 140000 tokens of context and not at 120000 or 139999', () => {
+test('token-watch: fires at 300000 tokens of context and not at 280000, 299999, or the old 140000', () => {
   assertDenied(call(setup(OVER), 'Bash', { command: 'ls' }), 'Bash');
-  assertDenied(call(setup([assistantLine(usageOf(140001))]), 'Bash', { command: 'ls' }), 'Bash');
+  assertDenied(call(setup([assistantLine(usageOf(300001))]), 'Bash', { command: 'ls' }), 'Bash');
   assertPasses(call(setup(UNDER), 'Bash', { command: 'ls' }));
-  assertPasses(call(setup([assistantLine(usageOf(139999))]), 'Bash', { command: 'ls' }));
+  assertPasses(call(setup([assistantLine(usageOf(299999))]), 'Bash', { command: 'ls' }));
+  assertPasses(call(setup([assistantLine(usageOf(140000))]), 'Bash', { command: 'ls' }));
 });
 
 test('token-watch: counts input, cache creation, and cache read tokens, and uses the latest assistant entry', () => {
@@ -61,8 +62,8 @@ test('token-watch: counts input, cache creation, and cache read tokens, and uses
     JSON.stringify({ type: 'user', message: { role: 'user', content: 'x' } }),
   ]);
   assertPasses(call(s, 'Bash', { command: 'ls' }));
-  assertDenied(call(setup([assistantLine({ input_tokens: 40000, cache_creation_input_tokens: 50000, cache_read_input_tokens: 50000 })]), 'Bash', {}), 'Bash');
-  assertDenied(call(setup([assistantLine({ input_tokens: 140000, cache_creation_input_tokens: 0, cache_read_input_tokens: 0 })]), 'Bash', {}), 'Bash');
+  assertDenied(call(setup([assistantLine({ input_tokens: 100000, cache_creation_input_tokens: 100000, cache_read_input_tokens: 100000 })]), 'Bash', {}), 'Bash');
+  assertDenied(call(setup([assistantLine({ input_tokens: 300000, cache_creation_input_tokens: 0, cache_read_input_tokens: 0 })]), 'Bash', {}), 'Bash');
 });
 
 test('token-watch: once marked, the session stays handed off even if a later entry shows less', () => {
@@ -80,7 +81,7 @@ test('token-watch: ENG_STANDARD_TOKEN_WATCH=off turns it off, and a number sets 
     assertPasses(call(s, 'Bash', { command: 'ls' }, {}, { ENG_STANDARD_TOKEN_WATCH: value }));
   }
   assert.ok(!fs.existsSync(path.join(s.data, 'handoff')), 'off marks nothing');
-  assertPasses(call(s, 'Bash', { command: 'ls' }, {}, { ENG_STANDARD_TOKEN_WATCH: '200000' }));
+  assertPasses(call(s, 'Bash', { command: 'ls' }, {}, { ENG_STANDARD_TOKEN_WATCH: '400000' }));
   const low = call(s, 'Bash', { command: 'ls' }, {}, { ENG_STANDARD_TOKEN_WATCH: '100000' });
   assert.equal(low.status, 2);
   assert.match(low.stderr, /This session reached about 100k tokens/);
@@ -151,13 +152,13 @@ test('token-watch: reads only the end of a large transcript, skips a cut line an
   const filler = JSON.stringify({ type: 'user', message: { role: 'user', content: 'x'.repeat(2000) } });
   const lines = [assistantLine(usageOf(10000))];
   for (let i = 0; i < 600; i++) lines.push(filler);
-  lines.push(assistantLine(usageOf(150000), { isSidechain: true }));
-  lines.push(assistantLine(usageOf(141000)));
+  lines.push(assistantLine(usageOf(310000), { isSidechain: true }));
+  lines.push(assistantLine(usageOf(301000)));
   assertDenied(call(setup(lines), 'Bash', {}), 'Bash');
   // The only entry over the limit is a sidechain one: ignored.
-  assertPasses(call(setup([assistantLine(usageOf(30000)), assistantLine(usageOf(150000), { isSidechain: true })]), 'Bash', {}));
+  assertPasses(call(setup([assistantLine(usageOf(30000)), assistantLine(usageOf(310000), { isSidechain: true })]), 'Bash', {}));
   // An old over-limit entry beyond the tail is not seen.
-  const old = [assistantLine(usageOf(150000))];
+  const old = [assistantLine(usageOf(310000))];
   for (let i = 0; i < 600; i++) old.push(filler);
   assertPasses(call(setup(old), 'Bash', {}));
 });

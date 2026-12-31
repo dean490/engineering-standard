@@ -6,7 +6,7 @@
 // its own context wasn't followed. On every PreToolUse of the main session this
 // hook reads the latest assistant entry's usage from the transcript (input +
 // cache_creation + cache_read tokens, the context the last request carried).
-// At 140000 or more it marks the session (lib/compact-marks.cjs, the "handoff"
+// At 300000 or more it marks the session (lib/compact-marks.cjs, the "handoff"
 // store) and from then on denies every call except those a hand-off needs
 // (lib/handoff.cjs, shared with compact-stop.cjs: reads, the state files,
 // start_session, detach_session, mcp__ccd_turn__ tools, and ToolSearch with a
@@ -27,7 +27,7 @@
 
 const fs = require('fs');
 
-const DEFAULT_THRESHOLD = 140000;
+const DEFAULT_THRESHOLD = 300000;
 const TAIL_BYTES = 512 * 1024;
 
 function allow() {

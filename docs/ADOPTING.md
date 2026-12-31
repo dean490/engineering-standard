@@ -10,7 +10,7 @@ The standard tags each rule by what holds it (`STANDARD.md`, introduction). A **
 
 ## What you need
 
-- **Claude Code 2.1.285 or later**, on macOS, Linux, or WSL2, in the CLI or the desktop app's Code tab, in **local sessions**. v0.1.1 doesn't support cloud sessions: they don't install the plugins a repository declares, and they reach GitHub with the Owner's authorization through Anthropic's proxy, so neither the guardrails nor the network wall holds there. The template turns on the sandbox with `failIfUnavailable`, so Claude Code refuses to start where the sandbox can't run, including native Windows. On Linux and WSL2, install `bubblewrap` and `socat` first.
+- **Claude Code 2.1.285 or later**, on macOS, Linux, or WSL2, in the CLI or the desktop app's Code tab, in **local sessions**. The standard doesn't support cloud sessions: they don't install the plugins a repository declares, and they reach GitHub with the Owner's authorization through Anthropic's proxy, so neither the guardrails nor the network wall holds there. The template turns on the sandbox with `failIfUnavailable`, so Claude Code refuses to start where the sandbox can't run, including native Windows. On Linux and WSL2, install `bubblewrap` and `socat` first.
 - **Node** on `PATH`. The plugin's hooks run `node`.
 - **git**, and **pnpm 10.26.0 or later**. The template pins the 10.x line; see [pnpm version](#pnpm-version).
 - **The Supabase CLI**, installed outside the project, never as a project dependency: on macOS, `brew install supabase/tap/supabase` (Apple Silicon puts it at `/opt/homebrew/bin/supabase`, the path the template names; Intel Macs at `/usr/local/bin/supabase`); on Linux and WSL2, a release binary from <https://github.com/supabase/cli/releases>, checked against that release's `checksums.txt`. Pick a release at least 7 days old where you can (STANDARD 5.2); CI pins 2.119.0. See [The Supabase CLI](#the-supabase-cli) for a machine where it lives at another path.
@@ -42,11 +42,11 @@ The standard tags each rule by what holds it (`STANDARD.md`, introduction). A **
 
 ```json
 {
-  "autoCompactWindow": 200000
+  "autoCompactWindow": 400000
 }
 ```
 
-- `autoCompactWindow` (100000 to 1000000) makes a session compact at about 80% of that many tokens of context instead of near the model's limit (200000 compacts at about 160k, after token-watch acts at 140k). What overrides it, and when, is in STANDARD 10.2.
+- `autoCompactWindow` (100000 to 1000000) makes a session compact about 33k tokens below that value instead of near the model's limit (400000 compacts at about 367k, after token-watch acts at 300k). A window saved per model under `modelSettings` in the same file wins over it for that model, so update or remove those entries too. What overrides it, and when, is in STANDARD 10.2.
 - A session starts with tens of thousands of tokens of tool definitions (about 57k in the Owner's measurement: Claude Code's tools about 31k, connector tools about 17k, skills about 6k), and every turn re-sends them. What you can switch off, by where it lives:
   - **Connectors in the Claude desktop app's Code tab.** The app delivers them to the session itself, so no setting file reaches them. Switch them off in the app: **+ > Connectors**, **Manage connectors**, or Settings > Connectors. The session's connector toggle applies to that session only. On claude.ai, the same list is at claude.ai/customize/connectors.
   - **Connectors in the CLI, VS Code, JetBrains, and Agent SDK sessions.** The template sets `"disableClaudeAiConnectors": true` for each project. Set it in `~/.claude/settings.json` to apply to every project (a `true` in any settings file applies), or set the environment variable `ENABLE_CLAUDEAI_MCP_SERVERS=false`. A project that needs those connectors removes the key from its `.claude/settings.json`, and the Owner sets neither of these.
@@ -128,7 +128,7 @@ The template's `.claude/settings.json` registers this repository as a plugin mar
 ```json
 "extraKnownMarketplaces": {
   "engineering-standard": {
-    "source": { "source": "github", "repo": "dean490/engineering-standard", "ref": "v0.1.1" }
+    "source": { "source": "github", "repo": "dean490/engineering-standard", "ref": "v0.1.6" }
   }
 },
 "enabledPlugins": { "eng-standard@engineering-standard": true }
@@ -136,12 +136,21 @@ The template's `.claude/settings.json` registers this repository as a plugin mar
 
 The marketplace is a public GitHub repository, [dean490/engineering-standard](https://github.com/dean490/engineering-standard), so no credential setup is needed: Claude Code clones a public repository over HTTPS without credentials.
 
-1. Keep `ref` on a released tag of this repository. `ref` pins the marketplace, and with it the plugin, to that tag; adopting a new version means changing `ref` and reviewing the diff (constitution IX). **(Owner)** A version can be adopted once its tag is pushed to GitHub; `v0.1.0` is the first, and `v0.1.1` adds the interview step, six practices, and the Critic's new checks (CHANGELOG). A merge to `main` never reaches a project: only a new tag and a changed `ref` do.
+1. Keep `ref` on a released tag of this repository. `ref` pins the marketplace, and with it the plugin, to that tag; adopting a new version means changing `ref` and reviewing the diff (constitution IX). **(Owner)** A version can be adopted once its tag is pushed to GitHub; `v0.1.0` is the first and `v0.1.6` the latest; CHANGELOG says what each one changed. A merge to `main` never reaches a project: only a new tag and a changed `ref` do.
 2. On a machine with no SSH key for github.com, set `CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1` in the environment Claude Code starts in. For `owner/repo` sources, Claude Code checks whether an SSH key authenticates to github.com and clones over HTTPS if it doesn't; the variable skips that check.
 3. Open the project in Claude Code and accept the workspace trust dialog. Claude Code applies a repository's `extraKnownMarketplaces` only in a folder you've trusted; in an untrusted folder, including a `claude -p` run there, it ignores them without a message. Project `permissions.allow` rules also wait for trust; deny and ask rules apply immediately.
 4. Check: run `/plugin` and confirm `eng-standard` is installed and enabled, or run `claude plugin list` in the shell. `eng-standard` is listed in the marketplace by a relative path, so it loads from the marketplace's copy as soon as the marketplace registers; no separate `claude plugin install` is needed.
 
 Background auto-update is off by default for marketplaces outside Anthropic's own. Leave it off: versions change only when the project changes `ref`.
+
+### Moving a project to 0.1.6
+
+Change two values in the project's `.claude/settings.json`, together:
+
+- the marketplace `ref`, to `v0.1.6`: the plugin then hands a session off at 300k tokens instead of 140k;
+- `autoCompactWindow`, from `200000` to `400000`. The plugin can't set it. With the old 200000 a session compacts at about 167k, and compact-stop then stops it, so it never reaches 300k.
+
+Then match the project's `AGENTS.md` to the template: the version it names, and "about 300k tokens" under "Working efficiently". A machine that raised the limits early, with `ENG_STANDARD_TOKEN_WATCH` and `autoCompactWindow` in `.claude/settings.local.json`, no longer needs either.
 
 ### Fallback: a vendored copy
 
@@ -194,7 +203,7 @@ Without the GitHub CLI, open `https://github.com/<owner>/<repo>/compare/main...<
 ## Turning things off
 
 - **Stop gate**: add `"env": { "ENG_STANDARD_STOP_GATE": "off" }` to `.claude/settings.json` for the whole project, or to `.claude/settings.local.json` for one machine. A project with no `gate:fast` script has no stop gate either. The stop gate is a reminder, not a wall: CI's required **Gate** check is.
-- **Token-watch**: add `"env": { "ENG_STANDARD_TOKEN_WATCH": "off" }` to `.claude/settings.json` for the whole project, or to `.claude/settings.local.json` for one machine; a number (such as `200000`) sets the threshold instead. With it on, a main session whose context reaches 140k tokens is told to hand off (STANDARD 10.1): write its state file, start its successor with `start_session`, detach it, and end its turn. The plugin then denies every tool call except Read, Grep, Glob, `start_session`, `detach_session`, `mcp__ccd_turn__*` tools, and writes to `.recon/<step>/INDEX.md` or under `~/.claude/plans/`, and lets the session stop without the stop gate's demand. Subagent calls are ignored. A guardrail, not a wall: the Owner can always end the session or turn the hook off.
+- **Token-watch**: add `"env": { "ENG_STANDARD_TOKEN_WATCH": "off" }` to `.claude/settings.json` for the whole project, or to `.claude/settings.local.json` for one machine; a number (such as `200000`) sets the threshold instead; keep it below the point where the session compacts (STANDARD 10.2). With it on, a main session whose context reaches 300k tokens is told to hand off (STANDARD 10.1): write its state file, start its successor with `start_session`, detach it, and end its turn. The plugin then denies every tool call except Read, Grep, Glob, `start_session`, `detach_session`, `mcp__ccd_turn__*` tools, and writes to `.recon/<step>/INDEX.md` or under `~/.claude/plans/`, and lets the session stop without the stop gate's demand. Subagent calls are ignored. A guardrail, not a wall: the Owner can always end the session or turn the hook off.
 - **Web-limit**: add `"env": { "ENG_STANDARD_WEB_LIMIT": "off" }` the same way; a number sets the limit instead of 3. With it on, a main session's 4th WebFetch or WebSearch is denied with an instruction to start a background research subagent (STANDARD 10.8); subagent calls are not counted.
 - **Compact-stop**: add `"env": { "ENG_STANDARD_COMPACT_STOP": "off" }` to `.claude/settings.json` for the whole project, or to `.claude/settings.local.json` for one machine. With it on, a session that auto-compacts despite token-watch is told to hand off the same way (STANDARD 10.1): the plugin then denies every tool call except Read, Grep, Glob, `start_session`, `detach_session`, `mcp__ccd_turn__*` tools, and writes to `.recon/<step>/INDEX.md` or under `~/.claude/plans/`, and lets the session stop without the stop gate's demand. A manual `/compact` does nothing. A guardrail, not a wall: the Owner can always end the session or turn the hook off.
 - **Brief check**: add `"env": { "ENG_STANDARD_BRIEF_CHECK": "off" }` the same way. With it on, writing `**Status:** approved` into a `BRIEF-*.md` under `~/.claude/plans/` is denied unless the brief has a `**Layer:**` line naming one or more of `server`, `screens`, `docs`, `tooling`, its model, and its effort (STANDARD 1.9, 10.6). The Planner's brief template is `docs/BRIEF-TEMPLATE.md`.
@@ -329,7 +338,7 @@ Do everything above, plus:
 
 The standard's own repository follows the same model, published as [dean490/engineering-standard](https://github.com/dean490/engineering-standard).
 
-**Status.** It is public. CI runs on pull requests and on `main`, the ruleset on `main` is set with the required checks below, and `v0.1.1` is the latest release tag, the one the plugin pin names (`v0.1.0` was the first). No wall has yet run in an adopting project.
+**Status.** It is public. CI runs on pull requests and on `main`, the ruleset on `main` is set with the required checks below, and `v0.1.6` is the latest release tag, the one the template's plugin pin names (`v0.1.0` was the first). No wall has yet run in an adopting project.
 
 - **Live now:** the tests (`node --test plugin/tests/` and `node --test tests/`), CI, and the ruleset on `main`.
 - **Live after adoption** (hooks and sandbox in a real project session): the plugin's hooks and the template's sandbox settings. They are not active in this repository's own sessions, whose `.claude/settings.json` does not enable the plugin.

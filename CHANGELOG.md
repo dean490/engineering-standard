@@ -2,6 +2,15 @@
 
 All notable changes to the engineering standard. Versions follow `VERSION`; projects pin one and adopt new ones deliberately.
 
+## 0.1.6 (2026-12-31)
+
+Version bump of `VERSION`, `plugin/.claude-plugin/plugin.json`, and `.claude-plugin/marketplace.json`, so a project pinned to a tag can adopt the change below by moving its marketplace `ref` to `v0.1.6`. Two limits change: the hand-off moves from 140k to 300k tokens, and the compaction window from 200000 to 400000 (DECISIONS 22). **A project must change both its `ref` and its `autoCompactWindow`**: with the old 200000 a session compacts and stops before it reaches 300k (`docs/ADOPTING.md`, "Moving a project to 0.1.6").
+
+- `plugin/hooks/token-watch.cjs` (STANDARD 10.1): the default threshold is 300000. `ENG_STANDARD_TOKEN_WATCH=off` or a number works as before. Tests in `plugin/tests/token-watch.test.cjs` updated.
+- `templates/.claude/settings.json` (STANDARD 10.2): `autoCompactWindow` is 400000, and the plugin's marketplace `ref` is `v0.1.6`; it had stayed at `v0.1.1` since that release.
+- STANDARD 10.2 and `docs/ADOPTING.md` correct when Claude Code compacts: about 33k tokens below the window (400000 compacts at about 367k), not at about 80% of it. They also say what happens on a model with a smaller context window, and that a project's value takes precedence over a per-model one in `~/.claude/settings.json` (read in Claude Code 2.1.302; the docs do not state it).
+- STANDARD 10.1, `templates/AGENTS.md`, and `docs/ADOPTING.md` match the new numbers. DECISIONS 15 is marked replaced by 22 for both. README and `docs/ADOPTING.md` name the current version and the latest tag, which they had still given as `v0.1.1`.
+
 ## 0.1.5 (2026-12-01)
 
 Version bump of `VERSION`, `plugin/.claude-plugin/plugin.json`, and `.claude-plugin/marketplace.json`, so a project pinned to a tag can adopt the change below by moving its marketplace `ref` to `v0.1.5`. One rule changes: a brief is sized to one Builder session, not to one layer (DECISIONS 21).

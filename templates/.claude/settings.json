@@ -1,6 +1,6 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
-  "autoCompactWindow": 200000,
+  "autoCompactWindow": 400000,
   "disableClaudeAiConnectors": true,
   "permissions": {
     "deny": [
@@ -105,7 +105,7 @@
       "source": {
         "source": "github",
         "repo": "dean490/engineering-standard",
-        "ref": "v0.1.1"
+        "ref": "v0.1.6"
       }
     }
   },

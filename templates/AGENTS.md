@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Instructions for every coding agent in this repository. This project follows the engineering standard <version, e.g. v0.1.1> (<link to the engineering-standard repository>). Keep this file under 200 lines and import nothing large into it (STANDARD 8.1).
+Instructions for every coding agent in this repository. This project follows the engineering standard <version, e.g. v0.1.6> (<link to the engineering-standard repository>). Keep this file under 200 lines and import nothing large into it (STANDARD 8.1).
 
 ## Project
 
@@ -58,6 +58,6 @@ Roles, gates, and evidence rules are in the engineering standard (STANDARD §1, 
 ## Working efficiently
 
 Every turn re-sends the whole session (STANDARD §10):
-- At about 140k tokens, hand off: write your state file (the brief file or INDEX.md), start your successor with `start_session`, detach it, and stop. About 3 web lookups per session, then a background research subagent. Hooks enforce both.
+- At about 300k tokens, hand off: write your state file (the brief file or INDEX.md), start your successor with `start_session`, detach it, and stop. About 3 web lookups per session, then a background research subagent. Hooks enforce both.
 - Output that may pass about 100 lines goes to its evidence file; read the tail or grep it. Grep before reading, read large files by line range, and reuse fetched docs in `.recon/docs/`.
 - When the brief's checks are done, commit and report; don't wait to be asked.

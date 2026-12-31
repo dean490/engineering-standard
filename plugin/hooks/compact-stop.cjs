@@ -5,7 +5,7 @@
 // A session that runs past its context window compacts again and again; each
 // compaction loses detail and every later turn costs more. The rule is "stop at
 // your first auto-compaction and hand off" (token-watch.cjs does the same
-// earlier, at about 140k tokens). This hook enforces it, one script
+// earlier, at about 300k tokens). This hook enforces it, one script
 // for three events (dispatching on hook_event_name):
 //
 //   PreCompact, trigger "auto": records the session as compacted

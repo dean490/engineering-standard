@@ -1,6 +1,6 @@
 # Engineering standard
 
-How projects built with AI agents are run: what must be true, how each rule is carried out, and the code that enforces it. Version 0.1.5 (`VERSION`). foodplan is the first project on it.
+How projects built with AI agents are run: what must be true, how each rule is carried out, and the code that enforces it. Version 0.1.6 (`VERSION`). foodplan is the first project on it.
 
 ## Three layers
 
@@ -14,7 +14,7 @@ This repository is also a Claude Code plugin marketplace ([`.claude-plugin/marke
 
 ## Status
 
-Public at [dean490/engineering-standard](https://github.com/dean490/engineering-standard). CI runs on pull requests and on `main`, the `main` ruleset is set with the required checks, and `v0.1.1` is the latest release tag, after `v0.1.0`, the first. No wall has yet run in an adopting project.
+Public at [dean490/engineering-standard](https://github.com/dean490/engineering-standard). CI runs on pull requests and on `main`, the `main` ruleset is set with the required checks, and `v0.1.6` is the latest release tag (`v0.1.0` was the first). No wall has yet run in an adopting project.
 
 - **Live now:** the plugin's and the templates' tests, below, CI, and the ruleset on `main`.
 - **Live after adoption** (hooks and sandbox in a real project session): the plugin's hooks and the template's sandbox settings. They are not active in this repository's own sessions.
